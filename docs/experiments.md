@@ -96,9 +96,69 @@ URL                       41  3358
 | 9 | Honest ISOT score after removing source clues and duplicates | Accuracy 0.9786, F1 0.9759, ROC-AUC 0.9979; CV F1 0.9786 +/- 0.0004 (no overfitting) | Treat as a baseline, not the final result |
 ---
 
-## Later stages (placeholders)
 
-- Stage 3: WELFake cleaning, overlap with ISOT, first cross-dataset test
+## Stage 3: WELFake cleaning, overlap with ISOT, first cross-dataset test
+
+| Item | Value |
+|---|---|
+| Rows loaded | 72,134 (Fake 37,106, Real 35,028) |
+| Label coding verified | 1 = Fake, 0 = Real (Reuters tag in 60.5% of label 0 vs 0.0% of label 1) |
+| Rows removed: missing text | 783 |
+| Titles with an outlet name removed | 8,778 |
+| Texts changed by source-clue removal | 67,749 |
+| Rows removed: fewer than 5 words | 223 |
+| Conflicting-label texts | 1 |
+| Duplicates (and conflicts) removed | 8,587 |
+| Rows after cleaning | 62,541 |
+| Articles also in ISOT (exact / prefix / total) | 38,548 / 37,843 / 38,559 (61.7%) |
+| External test set (WELFake not in ISOT) | 23,982 (Fake 10,559, Real 13,423) |
+
+
+## Stage 3b
+
+| Item | ISOT test | WELFake external (not in ISOT) |
+|---|---|---|
+| Articles | 7,710 | 23,982 |
+| Accuracy | 0.9786 (95% CI 0.9752 to 0.9816) | 0.5668 (95% CI 0.5606 to 0.5731) |
+| F1 (Fake) | 0.9759 (95% CI 0.9722 to 0.9794) | 0.6374 (95% CI 0.6312 to 0.6441) |
+| Precision (Fake) | 0.9882 | 0.5047 |
+| Recall (Fake) | 0.9640 | 0.8649 |
+| ROC-AUC | 0.9979 | 0.6618 |
+| Confusion matrix on WELFake (TN, FP, FN, TP) | | 4460, 8963, 1426, 9133 |
+
+| Gap (ISOT - WELFake) | value (95% CI) |
+|---|---|
+| Accuracy drop | 0.4118 (95% CI 0.4045 to 0.4184) |
+| F1 drop | 0.3385 (95% CI 0.3311 to 0.3454) |
+
+| WELFake subgroup | n | accuracy | recall Fake | recall Real |
+|---|---|---|---|---|
+| ALL | 23,982 | 0.5668 | 0.8649 | 0.3323 |
+| true class: Real | 13,423 | 0.3323 | nan | 0.3323 |
+| true class: Fake | 10,559 | 0.8649 | 0.8649 | nan |
+| with (Reuters) tag | 19 | 0.9474 | 0.0 | 1.0 |
+| without (Reuters) tag | 23,963 | 0.5665 | 0.865 | 0.3314 |
+| length: shortest 25% | 6,013 | 0.68 | 0.8592 | 0.2883 |
+| length: short-mid | 5,982 | 0.5665 | 0.8413 | 0.3353 |
+| length: long-mid | 5,994 | 0.5163 | 0.8635 | 0.351 |
+| length: longest 25% | 5,993 | 0.5039 | 0.9167 | 0.3316 |
+
+
+### Findings
+
+| # | Finding | Evidence | Decision |
+|---|---|---|---|
+| 10 | WELFake contains essentially all of ISOT | 38,548 WELFake articles match the 38,548 clean ISOT articles exactly; ISOT is 61.7% of cleaned WELFake | Use only the 23,982 non-overlapping WELFake articles as the external test set |
+| 11 | WELFake label coding is reversed on its documentation page | Page says 0 = fake, but label 1 has 37,106 rows (the fake count in the paper); (Reuters) tag in 60.5% of label 0 vs 0.0% of label 1; labels agree with ISOT on shared articles | Keep 1 = Fake, 0 = Real; no flipping needed |
+| 12 | The ISOT-trained model does not generalise to WELFake | Accuracy 0.9786 -> 0.5668 (drop 0.4118, 95% CI 0.4045 to 0.4184); F1 0.9759 -> 0.6374; ROC-AUC 0.9979 -> 0.6618 | Supports H5; ISOT score is only a baseline |
+| 13 | On WELFake the model is close to trivial baselines | Majority-class accuracy 0.5597 (Real is 55.97% of the external set); an "always Fake" predictor would score F1 0.611 vs the model's 0.637 | Always report baselines next to cross-dataset scores |
+| 14 | The model calls unfamiliar real news Fake | Recall Real 0.3323 vs recall Fake 0.8649; 8,963 of 13,423 real articles predicted Fake; precision (Fake) 0.5047 | Possible cause: the model learned news-agency style as "Real" (to be checked in the error analysis) |
+| 15 | Accuracy falls as articles get longer | 0.680 (shortest quarter) to 0.504 (longest quarter) | Check in the error analysis |
+| 16 | The (Reuters)-tag subgroup is not informative | Only 19 articles with the tag remain in the external set | Do not report this subgroup |
+
+---
+
+## Later stages (placeholders)
 - Stage 4: Pakistani dataset, GDELT live news, Google Fact Check API
 - Stage 5: four models, GridSearchCV, cross-dataset evaluation
 - Stage 6: hypothesis tests (IDS), live evidence layer, Tableau dashboard
