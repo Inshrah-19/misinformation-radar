@@ -1,0 +1,15 @@
+model,params,mean_f1,std_f1,best
+Logistic Regression,"{""C"": 0.1}",0.8960806976946877,0.0030731720011695895,False
+Logistic Regression,"{""C"": 1}",0.9388252308547029,0.001996619463535407,False
+Logistic Regression,"{""C"": 10}",0.951438730609554,0.002043722784142593,True
+Multinomial NB,"{""alpha"": 0.01}",0.8913294024510756,0.003582569951714617,True
+Multinomial NB,"{""alpha"": 0.1}",0.8843534654030238,0.003585530035316694,False
+Multinomial NB,"{""alpha"": 0.5}",0.8761754469049228,0.0035837195115996532,False
+Multinomial NB,"{""alpha"": 1.0}",0.8719501994135168,0.0039207533694873625,False
+Linear SVM,"{""C"": 0.1}",0.942317421798055,0.001922557330963255,False
+Linear SVM,"{""C"": 1}",0.9532140330132302,0.0015394457281802034,True
+Linear SVM,"{""C"": 10}",0.9523419482947713,0.0007988398008118968,False
+Random Forest,"{""max_depth"": 20, ""n_estimators"": 100}",0.8930865224788063,0.0011508654128660908,False
+Random Forest,"{""max_depth"": 20, ""n_estimators"": 300}",0.8942266484729362,0.002054369440174698,True
+Random Forest,"{""max_depth"": null, ""n_estimators"": 100}",0.8898106304171124,0.002533167700096775,False
+Random Forest,"{""max_depth"": null, ""n_estimators"": 300}",0.8936529440617471,0.0016295974987394063,False
