@@ -345,8 +345,68 @@ Spearman correlation of weights on 81,404 shared terms: 0.565. Strongest 1% ISOT
 | 31 | NB and RF cannot be ranked | ISOT: NB better (+0.022); WELFake: RF better (+0.044); CV corrected t p = 0.45 | No ranking between NB and RF |
 | 32 | Random Forest is weaker even on the same SVD features | On 200 SVD components: ISOT F1 LR 0.9450, SVM 0.9447, RF 0.9235; WELFake LR 0.8702, SVM 0.8715, RF 0.8274 | Corrects row 24: RF is genuinely weaker here |
 | 33 | SVD loses information | LR F1 rises from 0.917 (50 comps) to 0.948 (300) on ISOT and from 0.795 to 0.878 on WELFake, never reaching full TF-IDF (0.965 and 0.915); 300 components explain 14.5% of variance | Use full TF-IDF for the final model; SVD only for ablation/visualisation |
-| 34 | Mixed model weights include collection-period words and Twitter/follow terms | Toward FAKE: october, november, 2016, november 2016; toward REAL: twitter, follow, https, pic twitter, follow twitter, ms, weekday names | Hypothesis: collection-period and source-boilerplate leakage; check frequencies per class |
+| 34 | Mixed model weights include collection-period words and Twitter/follow terms | Toward FAKE: october, november, 2016, november 2016; toward REAL: twitter, follow, https, pic twitter, follow twitter, ms, weekday names | Hypothesis: collection-period and source-boilerplate leakage; check frequencies per class. Notebook 07 (rows 38-39): removing these words lowers F1 by about 0.01 only; see row 38. |
 | 35 | Mixed training changes what the model uses | Spearman correlation of ISOT-only and mixed LR weights 0.565 (81,404 shared terms); 72 of the 815 strongest ISOT-only terms change sign | Mixed training is not just a larger version of the ISOT model |
+| 36 | Fake articles in WELFake external mention the collection period much more often than Real ones | Share of articles containing the word: "2016" Fake 48.3% vs Real 17.8%; "october" 22.9% vs 6.2%; "november" 22.3% vs 10.0% (substring match) | Same kind of shortcut as the `date` column in ISOT; tested in notebook 07. Notebook 07 (rows 38-39): removing these words lowers F1 by about 0.01 only; see row 38. |
+| 37 | Real articles mention Twitter/follow/https more often | "twitter" Real 29.2% vs Fake 10.1%; "follow" 39.6% vs 25.9%; "https" 2.2% vs 0.1% (substring match; "follow" also matches "following") | Probable source boilerplate (hypothesis); tested in notebook 07. Notebook 07 (rows 38-39): removing these words lowers F1 by about 0.01 only; see row 38. |
+| 38 | The gain of mixed training survives removal of date and boilerplate words | Gain of C over A on WELFake (F1): Linear SVM +0.2751 (none), +0.2722 (dates), +0.2681 (dates + boilerplate); Logistic Regression +0.2681, +0.2649, +0.2583. Removing the words lowered the mixed model's WELFake F1 by only 0.010-0.012 (SVM 0.9163 -> 0.9064; LR 0.9147 -> 0.9023); the ISOT-only model barely changed (0.6412 -> 0.6383) | The gain is not explained by dates and boilerplate; it does not prove the model learned truthfulness, because other words still identify the source |
+| 39 | Outlet and author names remain among the strongest features | After removing dates and boilerplate: toward FAKE "21wire", "getty", "photo", "source"; toward REAL "breitbart", "milo", "pam key", "ms", "percent", weekday names | Tested in notebook 07 (rows 38 and 41): the gain is robust; no full re-clean needed. |
+| 40 | WELFake texts contain truncated URLs that our regex misses | Remnants such as "https: ." and "pic. " appear in real articles (e.g. "#AMJoy https: .", "https: . - Ted Cruz (@tedcruz)"); the dataset's own preprocessing cut the URLs | Add the pattern `https?:\s*\.?` and `pic\.\s` to the cleaning rules if the cleaning is re-run |
+| 41 | The gain of mixed training survives removal of dates, boilerplate and outlet names | Gain of C over A on WELFake (F1): Linear SVM +0.2751 (none) -> +0.2636 (dates + boilerplate + sources); Logistic Regression +0.2681 -> +0.2547. Mixed-model WELFake F1: SVM 0.9163 -> 0.9037, LR 0.9147 -> 0.9001. ISOT-only model: 0.6412 -> 0.6401 | The gain is robust to these word groups; it shows that the model can learn WELFake's own style, not that it works on new sources |
+| 42 | Source identifiers keep reappearing after word removal | After removing the listed outlet names, new identifiers appear among the strongest Real words ("pamkeynen", "key pamkeynen"); top words are reporting style ("said", "said statement", weekday names) and clickbait/format words ("video", "watch", "read", "breaking", "photo", "source") | Word-list removal cannot remove all source signal; rely on external test sets (Pakistani, live news) |
+
+## Stage 6 - IDS hypothesis tests H1-H3 (notebook 08)
+### H1 and H2: Mann-Whitney U tests (Fake vs Real; positive r = Fake larger)
+
+| hypothesis | dataset | feature | median Real | median Fake | rank-biserial r | size | p (Holm) | Fake higher? |
+|---|---|---|---|---|---|---|---|---|
+| H1 | ISOT | Sentiment of text (VADER) | 0.2263 | -0.3542 | -0.09428 | negligible | 1.659e-56 | no |
+| H1 | ISOT | Sentiment of title (VADER) | 0 | -0.128 | -0.143 | negligible | 1.329e-131 | no |
+| H2 | ISOT | Exclamation marks per 1,000 chars | 0 | 0 | 0.2882 | small | 0 | yes |
+| H2 | ISOT | Share of ALL-CAPS words | 0.001299 | 0.00678 | 0.3005 | small | 0 | yes |
+| H2 | ISOT | Question marks per 1,000 chars | 0 | 0 | 0.4343 | medium | 0 | yes |
+| -- | ISOT | Article length (words) | 355 | 373 | 0.08922 | negligible | 7.058e-51 | yes |
+| -- | ISOT | Title length (words) | 10 | 14 | 0.7414 | large | 0 | yes |
+| H1 | WELFake (not in ISOT) | Sentiment of text (VADER) | 0.6229 | 0 | -0.09445 | negligible | 8.552e-36 | no |
+| H1 | WELFake (not in ISOT) | Sentiment of title (VADER) | 0 | 0 | -0.01753 | negligible | 0.01583 | no |
+| H2 | WELFake (not in ISOT) | Exclamation marks per 1,000 chars | 0 | 0 | 0.1514 | small | 2.479e-176 | yes |
+| H2 | WELFake (not in ISOT) | Share of ALL-CAPS words | 0.00241 | 0.006452 | 0.2446 | small | 4.733e-236 | yes |
+| H2 | WELFake (not in ISOT) | Question marks per 1,000 chars | 0 | 0 | 0.1044 | negligible | 3.57e-53 | yes |
+| -- | WELFake (not in ISOT) | Article length (words) | 782 | 399 | -0.3478 | medium | 0 | no |
+| -- | WELFake (not in ISOT) | Title length (words) | 10 | 10 | 0.04166 | negligible | 4.974e-08 | yes |
+
+### Direction agreement between the two datasets
+
+| hypothesis | feature | ISOT | WELFake (not in ISOT) | same direction |
+|---|---|---|---|---|
+| -- | Article length (words) | 0.08922 | -0.3478 | False |
+| -- | Title length (words) | 0.7414 | 0.04166 | True |
+| H1 | Sentiment of text (VADER) | -0.09428 | -0.09445 | True |
+| H1 | Sentiment of title (VADER) | -0.143 | -0.01753 | True |
+| H2 | Exclamation marks per 1,000 chars | 0.2882 | 0.1514 | True |
+| H2 | Question marks per 1,000 chars | 0.4343 | 0.1044 | True |
+| H2 | Share of ALL-CAPS words | 0.3005 | 0.2446 | True |
+
+### H3: association with dataset artefacts
+
+| test | chi2 | dof | p | Cramer's V | reading |
+|---|---|---|---|---|---|
+| ISOT: subject x label | 3.855e+04 | 6 | 0 | 1 | artefact almost determines the label |
+| ISOT: (Reuters) tag x label | 3.765e+04 | 1 | 0 | 0.9882 | artefact almost determines the label |
+| WELFake (not in ISOT): (Reuters) tag x label | 10.07 | 1 | 0.001503 | 0.0205 | weak |
+
+(articles per dataset and class: ISOT / Fake: 17,359; ISOT / Real: 21,189; WELFake (not in ISOT) / Fake: 10,559; WELFake (not in ISOT) / Real: 13,423)
+
+
+
+| # | Finding | Evidence | Decision |
+|---|---|---|---|
+| 43 | H1 (sentiment): not supported in practice | VADER compound, Mann-Whitney U, Holm-corrected p < 0.05 in both datasets, but rank-biserial r = -0.094 (ISOT) and -0.094 (WELFake) for text; -0.143 and -0.018 for titles; Fake slightly more negative | Statistically detectable, practically negligible |
+| 44 | H2 (sensational wording): supported in both datasets, small effects | Fake higher in exclamation marks (r = 0.288 ISOT, 0.151 WELFake), share of ALL-CAPS words (0.301, 0.245), question marks (0.434 medium, 0.104 negligible); same direction in both datasets | Weak to medium signal; report effect sizes, not p-values |
+| 45 | Title length difference is a dataset artefact | ISOT: Fake titles 14 vs Real 10 words (r = 0.741, large); WELFake: 10 vs 10 (r = 0.042) | Source style, not fake vs real in general |
+| 46 | Article length differs in direction between datasets | ISOT: Fake longer (r = 0.089, negligible); WELFake: Fake shorter (median 399 vs 782 words, r = -0.348, medium) | Length is not a stable signal |
+| 47 | H3: subject and the Reuters tag almost determine the label in ISOT | Cramer's V = 1.00 (subject) and 0.988 (Reuters tag); WELFake external: V = 0.021 | ISOT accuracy is not a reliable quality measure |
+
 
 ## Later stages
 - Stage 6: Pakistani dataset (team member, see task brief), GDELT live news, Google Fact Check API in the verdict
