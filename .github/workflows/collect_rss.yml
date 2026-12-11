@@ -1,0 +1,52 @@
+name: collect-rss
+
+# Collects news headlines from the RSS feeds in config/feeds_live.csv four times a day
+# and stores them (headlines, links, times only) in the branch "live-data" (file rss_live.csv).
+on:
+  schedule:
+    - cron: "15 2,8,14,20 * * *"      # UTC times: 07:15, 13:15, 19:15, 01:15 in Pakistan
+  workflow_dispatch:                   # lets you start it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install libraries
+        run: pip install pandas numpy scipy scikit-learn requests feedparser beautifulsoup4
+
+      - name: Restore the data collected so far
+        run: |
+          mkdir -p data/raw/live
+          git fetch origin live-data || true
+          git show origin/live-data:rss_live.csv > data/raw/live/rss_live.csv 2>/dev/null || rm -f data/raw/live/rss_live.csv
+          cp config/feeds_live.csv data/raw/live/feeds_live.csv
+
+      - name: Collect headlines
+        run: python scripts/collect_live_rss.py
+
+      - name: Save the data to the live-data branch
+        run: |
+          mkdir -p /tmp/out && cp data/raw/live/rss_live.csv /tmp/out/rss_live.csv
+          git config user.name "rss-bot"
+          git config user.email "rss-bot@users.noreply.github.com"
+          if git rev-parse --verify origin/live-data >/dev/null 2>&1; then
+            git checkout -f -B live-data origin/live-data
+          else
+            git checkout --orphan live-data
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp /tmp/out/rss_live.csv ./rss_live.csv
+          git add rss_live.csv
+          git commit -m "data: headlines $(date -u +%Y-%m-%d_%H:%M)" || echo "Nothing new to save"
+          git push origin live-data

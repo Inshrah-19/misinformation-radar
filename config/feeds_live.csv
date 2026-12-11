@@ -1,0 +1,22 @@
+outlet,section,url,country
+Dawn,home,https://www.dawn.com/feeds/home,Pakistan
+Dawn,business,https://www.dawn.com/feeds/business,Pakistan
+Express Tribune,pakistan,https://tribune.com.pk/pakistan/feed/,Pakistan
+Business Recorder,latest,https://www.brecorder.com/feeds/latest-news,Pakistan
+BBC,asia,http://feeds.bbci.co.uk/news/world/asia/rss.xml,United Kingdom
+BBC,world,http://feeds.bbci.co.uk/news/world/rss.xml,United Kingdom
+Al Jazeera,all,https://www.aljazeera.com/xml/rss/all.xml,Qatar
+The Guardian,world,https://www.theguardian.com/world/rss,United Kingdom
+Dawn,pakistan,https://www.dawn.com/feeds/pakistan,Pakistan
+Express Tribune,pakistan,https://tribune.com.pk/feed/pakistan,Pakistan
+Express Tribune,sindh,https://tribune.com.pk/feed/sindh,Pakistan
+Express Tribune,punjab,https://tribune.com.pk/feed/punjab,Pakistan
+Express Tribune,balochistan,https://tribune.com.pk/feed/balochistan,Pakistan
+Express Tribune,khyber-pakhtunkhwa,https://tribune.com.pk/feed/khyber-pakhtunkhwa,Pakistan
+Express Tribune,gilgit-baltistan,https://tribune.com.pk/feed/gilgit-baltistan,Pakistan
+The Nation,national,https://www.nation.com.pk/rss/national,Pakistan
+ARY News,pakistan,https://arynews.tv/category/pakistan/feed,Pakistan
+Associated Press of Pakistan,national,https://www.app.com.pk/national/feed/,Pakistan
+The News International,general,https://www.thenews.com.pk/rss/1/1,Pakistan
+Geo News,general,https://www.geo.tv/rss/1/1,Pakistan
+Daily Times,latest-news,https://dailytimes.com.pk/feed/,Pakistan

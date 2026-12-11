@@ -1,0 +1,25 @@
+dataset,accuracy,precision,recall,f1,f1_weighted,roc_auc,n,algorithm,train_config,test_set
+ISOT test,0.9851,0.9886,0.9781,0.9834,0.9851,0.9988,7710,Logistic Regression,A: ISOT only,ISOT test
+WELFake held-out test,0.5705,0.507,0.892,0.6465,0.5381,0.6908,9593,Logistic Regression,A: ISOT only,WELFake held-out test
+ISOT test,0.9547,0.9465,0.9533,0.9499,0.9547,0.9899,7710,Multinomial NB,A: ISOT only,ISOT test
+WELFake held-out test,0.5308,0.4803,0.8004,0.6004,0.5061,0.5702,9593,Multinomial NB,A: ISOT only,WELFake held-out test
+ISOT test,0.9883,0.9919,0.9821,0.987,0.9883,0.9992,7710,Linear SVM,A: ISOT only,ISOT test
+WELFake held-out test,0.5618,0.5013,0.8894,0.6412,0.527,0.6801,9593,Linear SVM,A: ISOT only,WELFake held-out test
+ISOT test,0.9467,0.9662,0.9136,0.9392,0.9465,0.9893,7710,Random Forest,A: ISOT only,ISOT test
+WELFake held-out test,0.5792,0.5144,0.7931,0.624,0.567,0.6588,9593,Random Forest,A: ISOT only,WELFake held-out test
+ISOT test,0.7226,0.7785,0.5366,0.6353,0.7127,0.7963,7710,Logistic Regression,B: WELFake only,ISOT test
+WELFake held-out test,0.959,0.9519,0.9553,0.9536,0.959,0.9918,9593,Logistic Regression,B: WELFake only,WELFake held-out test
+ISOT test,0.6363,0.7797,0.2681,0.3991,0.5861,0.7383,7710,Multinomial NB,B: WELFake only,ISOT test
+WELFake held-out test,0.9263,0.9673,0.8617,0.9115,0.9257,0.986,9593,Multinomial NB,B: WELFake only,WELFake held-out test
+ISOT test,0.7259,0.7741,0.5527,0.6449,0.7174,0.7942,7710,Linear SVM,B: WELFake only,ISOT test
+WELFake held-out test,0.9606,0.9518,0.959,0.9554,0.9606,0.9927,9593,Linear SVM,B: WELFake only,WELFake held-out test
+ISOT test,0.68,0.7632,0.4196,0.5415,0.6585,0.7423,7710,Random Forest,B: WELFake only,ISOT test
+WELFake held-out test,0.9176,0.9312,0.8778,0.9037,0.9173,0.9753,9593,Random Forest,B: WELFake only,WELFake held-out test
+ISOT test,0.9694,0.9921,0.9395,0.9651,0.9693,0.9967,7710,Logistic Regression,C: ISOT + WELFake,ISOT test
+WELFake held-out test,0.9212,0.874,0.9593,0.9147,0.9215,0.9776,9593,Logistic Regression,C: ISOT + WELFake,WELFake held-out test
+ISOT test,0.9533,0.98,0.915,0.9464,0.9531,0.9916,7710,Multinomial NB,C: ISOT + WELFake,ISOT test
+WELFake held-out test,0.7855,0.7054,0.8804,0.7833,0.7857,0.8841,9593,Multinomial NB,C: ISOT + WELFake,WELFake held-out test
+ISOT test,0.9711,0.9921,0.9433,0.9671,0.971,0.9967,7710,Linear SVM,C: ISOT + WELFake,ISOT test
+WELFake held-out test,0.9227,0.8747,0.9621,0.9163,0.9229,0.9791,9593,Linear SVM,C: ISOT + WELFake,WELFake held-out test
+ISOT test,0.9354,0.98,0.8744,0.9242,0.9349,0.9877,7710,Random Forest,C: ISOT + WELFake,ISOT test
+WELFake held-out test,0.838,0.7796,0.8812,0.8273,0.8386,0.9218,9593,Random Forest,C: ISOT + WELFake,WELFake held-out test

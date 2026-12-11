@@ -1,0 +1,33 @@
+variant,config,model,test set,F1,accuracy
+none,A: ISOT only,Logistic Regression,ISOT test,0.9833502244100188,0.9850843060959793
+none,A: ISOT only,Logistic Regression,WELFake held-out test,0.6465339739190117,0.5705201709579902
+none,A: ISOT only,Linear SVM,ISOT test,0.9869753979739508,0.9883268482490273
+none,A: ISOT only,Linear SVM,WELFake held-out test,0.6412357057518348,0.5617637860940269
+none,C: ISOT + WELFake,Logistic Regression,ISOT test,0.9650887573964497,0.969390402075227
+none,C: ISOT + WELFake,Logistic Regression,WELFake held-out test,0.9146726862302483,0.9211925362243303
+none,C: ISOT + WELFake,Linear SVM,ISOT test,0.9670751513361878,0.9710765239948119
+none,C: ISOT + WELFake,Linear SVM,WELFake held-out test,0.9163472378804961,0.9226519337016574
+dates,A: ISOT only,Logistic Regression,ISOT test,0.9832030118737329,0.9849546044098574
+dates,A: ISOT only,Logistic Regression,WELFake held-out test,0.6449836516950611,0.5698947148962785
+dates,A: ISOT only,Linear SVM,ISOT test,0.9871182515559416,0.9884565499351492
+dates,A: ISOT only,Linear SVM,WELFake held-out test,0.6397052523348471,0.5616595434170749
+dates,C: ISOT + WELFake,Logistic Regression,ISOT test,0.9657007687758723,0.9699092088197147
+dates,C: ISOT + WELFake,Logistic Regression,WELFake held-out test,0.9098731884057971,0.9170228291462524
+dates,C: ISOT + WELFake,Linear SVM,ISOT test,0.9690356826894722,0.9727626459143969
+dates,C: ISOT + WELFake,Linear SVM,WELFake held-out test,0.9118609637738404,0.9185864693005317
+dates + boilerplate,A: ISOT only,Logistic Regression,ISOT test,0.9834878331402086,0.9852140077821012
+dates + boilerplate,A: ISOT only,Logistic Regression,WELFake held-out test,0.6439192092823378,0.5681225893880955
+dates + boilerplate,A: ISOT only,Linear SVM,ISOT test,0.9869716270990156,0.9883268482490273
+dates + boilerplate,A: ISOT only,Linear SVM,WELFake held-out test,0.6383087983567272,0.5594704472010841
+dates + boilerplate,C: ISOT + WELFake,Logistic Regression,ISOT test,0.9645768489699126,0.9690012970168612
+dates + boilerplate,C: ISOT + WELFake,Logistic Regression,WELFake held-out test,0.9022522522522523,0.9095173564057125
+dates + boilerplate,C: ISOT + WELFake,Linear SVM,ISOT test,0.9682750479563229,0.9721141374837873
+dates + boilerplate,C: ISOT + WELFake,Linear SVM,WELFake held-out test,0.9064472497745717,0.9134785781298864
+dates + boilerplate + sources,A: ISOT only,Logistic Regression,ISOT test,0.9830459353716853,0.9848249027237355
+dates + boilerplate + sources,A: ISOT only,Logistic Regression,WELFake held-out test,0.6454162728756766,0.5697904722193265
+dates + boilerplate + sources,A: ISOT only,Linear SVM,ISOT test,0.9869753979739508,0.9883268482490273
+dates + boilerplate + sources,A: ISOT only,Linear SVM,WELFake held-out test,0.6401026079521163,0.5612425727092671
+dates + boilerplate + sources,C: ISOT + WELFake,Logistic Regression,ISOT test,0.9652212520349267,0.9695201037613489
+dates + boilerplate + sources,C: ISOT + WELFake,Logistic Regression,WELFake held-out test,0.9000900090009001,0.9074325028666737
+dates + boilerplate + sources,C: ISOT + WELFake,Linear SVM,ISOT test,0.9670654260818196,0.9710765239948119
+dates + boilerplate + sources,C: ISOT + WELFake,Linear SVM,WELFake held-out test,0.9037120359955005,0.9107682685291358

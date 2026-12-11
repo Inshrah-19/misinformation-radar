@@ -1,0 +1,15 @@
+{
+  "Logistic Regression": {
+    "C": 10
+  },
+  "Multinomial NB": {
+    "alpha": 0.01
+  },
+  "Linear SVM": {
+    "C": 1
+  },
+  "Random Forest": {
+    "max_depth": 20,
+    "n_estimators": 300
+  }
+}
