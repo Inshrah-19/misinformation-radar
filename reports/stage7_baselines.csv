@@ -1,0 +1,19 @@
+subset,baseline,n,accuracy,F1 (Fake),precision,recall Fake,specificity (Real),ROC-AUC
+all,always Real,1719,0.4706,0.0,0.0,0.0,1.0,0.5
+all,length only (CV),1719,0.7132,0.7546,0.6897,0.833,0.5785,0.7426
+all,keyword rule: media words -> Fake,1719,0.758,0.7123,0.9608,0.5659,0.974,0.77
+non-media claims,always Real,1204,0.6719,0.0,0.0,0.0,1.0,0.5
+non-media claims,length only (CV),1204,0.6719,0.4113,0.5,0.3494,0.8294,0.7394
+non-media claims,keyword rule: media words -> Fake,1204,0.6545,0.0,0.0,0.0,0.974,0.487
+real with summary vs non-media claims,always Real,1094,0.6389,0.0,0.0,0.0,1.0,0.5
+real with summary vs non-media claims,length only (CV),1094,0.7166,0.6046,0.6093,0.6,0.7825,0.8072
+real with summary vs non-media claims,keyword rule: media words -> Fake,1094,0.6197,0.0,0.0,0.0,0.97,0.485
+length-matched,always Real,850,0.5,0.0,0.0,0.0,1.0,0.5
+length-matched,length only (CV),850,0.5,0.5445,0.5,0.5976,0.4024,0.4909
+length-matched,keyword rule: media words -> Fake,850,0.7718,0.7078,0.9833,0.5529,0.9906,0.7718
+length-matched + non-media,always Real,744,0.5,0.0,0.0,0.0,1.0,0.5
+length-matched + non-media,length only (CV),744,0.4919,0.4676,0.4911,0.4462,0.5376,0.4732
+length-matched + non-media,keyword rule: media words -> Fake,744,0.496,0.0,0.0,0.0,0.9919,0.496
+title only,always Real,1719,0.4706,0.0,0.0,0.0,1.0,0.5
+title only,length only (CV),1719,0.7132,0.7546,0.6897,0.833,0.5785,0.7426
+title only,keyword rule: media words -> Fake,1719,0.758,0.7123,0.9608,0.5659,0.974,0.77

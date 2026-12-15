@@ -99,8 +99,10 @@ def corroborate(headline, df, vec, X, sim=0.45, days=7, now=None, top=5):
     hits = df[mask].assign(similarity=sims[mask]).sort_values("similarity", ascending=False)
     n_dom = int(hits["domain"].nunique())
     status = "corroborated (3+ outlets)" if n_dom >= 3 else "limited (1-2 outlets)" if n_dom >= 1 else "not found"
+    near = df[recent].assign(similarity=sims[recent]).sort_values("similarity", ascending=False)
+    near = near[near["similarity"] > 0.12][["title", "domain", "seen", "similarity", "url"]].head(3)
     return {"status": status, "n_articles": len(hits), "n_domains": n_dom, "domains": sorted(hits["domain"].unique().tolist()),
-            "top_matches": hits[["title", "domain", "seen", "similarity", "url"]].head(top)}
+            "top_matches": hits[["title", "domain", "seen", "similarity", "url"]].head(top), "closest": near}
 
 
 def rss_collect(feeds_csv, out_path, max_per_feed=300):

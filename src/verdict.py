@@ -15,8 +15,30 @@ def rating_is_false(rating):
     return bool(FALSE_RE.search(r)) and not AMBIG_RE.search(r)
 
 
+MEANING = {
+    "red": "A fact-checker has rated a similar claim as false. Open the fact-check and make sure it is the same claim before you share anything.",
+    "green": "Several independent outlets report this, which makes a real event more likely. It is not proof of every detail.",
+    "yellow": "There is some outside coverage, but also a warning sign (writing style or very little coverage). Read the original sources before you trust or share it.",
+    "orange": "The text looks like the fake-news examples our model learned from, and we found nothing that confirms or denies it. Be careful and check trusted outlets.",
+    "grey": "We found no outside evidence either way. That is common for new or local stories and for outlets outside our sample. It does not mean the story is false.",
+}
+
+
+def next_steps(headline, level):
+    h = headline.lower()
+    steps = ["Search the exact headline in quotation marks and see whether trusted outlets carry it.",
+             "Open the original source and check the date, the author and the outlet."]
+    if level in ("grey", "orange", "yellow"):
+        steps.append("Look for fact-checks (for example AFP Fact Check, Soch Fact Check, Reuters Fact Check).")
+    if re.search(r"\b(video|photo|photos|image|footage|clip|screenshot|viral)\b", h):
+        steps.append("For videos and photos, run a reverse image search (Google Lens, TinEye) to find the first upload.")
+    if level == "red":
+        steps = ["Open the fact-check link and compare its claim with your text.", steps[1]]
+    return steps
+
+
 def decide(p_fake, n_words, corro, factchecks, threshold=0.5):
-    """Return dict(label, level, reasons). level: red / orange / yellow / green / grey."""
+    """Return dict(label, level, meaning, reasons, note). level: red / orange / yellow / green / grey."""
     reasons = []
     ml_usable = n_words >= MIN_WORDS_FOR_ML
     ml_flag = bool(ml_usable and p_fake is not None and p_fake >= threshold)
@@ -24,22 +46,22 @@ def decide(p_fake, n_words, corro, factchecks, threshold=0.5):
     fc_false = [f for f in (factchecks or []) if rating_is_false(f.get("rating"))]
     fc_any = bool(factchecks)
 
-    reasons.append(f"ML score {p_fake:.2f}" + (" (flag)" if ml_flag else " (no flag)") if ml_usable and p_fake is not None
-                   else f"ML score not used: the text has only {n_words} words (minimum {MIN_WORDS_FOR_ML}); it was unreliable on headlines")
+    reasons.append((f"Writing-style score {p_fake:.2f}" + (" (flag)" if ml_flag else " (no flag)")) if ml_usable and p_fake is not None
+                   else f"Writing-style score not used: only {n_words} words (minimum {MIN_WORDS_FOR_ML}); it was unreliable on headlines")
     reasons.append(f"Corroboration: {n_dom} independent outlet(s) in the recent headline sample")
     reasons.append(f"Fact-checks found: {len(factchecks or [])}" + (f", of which {len(fc_false)} rated false" if fc_any else ""))
 
+    def out(label, level, note=""):
+        return {"label": label, "level": level, "meaning": MEANING[level], "reasons": reasons, "note": note}
+
     if fc_false:
-        return {"label": "Likely false - a fact-check of a similar claim was rated false", "level": "red", "reasons": reasons,
-                "note": "Check that the fact-checked claim really is the same as yours."}
+        return out("Likely false - a fact-check of a similar claim was rated false", "red", "Check that the fact-checked claim really is the same as yours.")
     if n_dom >= 3 and not ml_flag:
-        return {"label": "Corroborated - reported by 3+ independent outlets", "level": "green", "reasons": reasons,
-                "note": "Corroboration means several outlets report it; it does not prove it is true."}
+        return out("Corroborated - reported by 3+ independent outlets", "green")
     if n_dom >= 3 and ml_flag:
-        return {"label": "Corroborated, but the writing style looks like fake news - check the sources", "level": "yellow", "reasons": reasons, "note": ""}
+        return out("Corroborated, but the writing style looks like fake news", "yellow")
     if ml_flag and n_dom == 0:
-        return {"label": "Suspicious - style flag, no corroboration and no fact-check found (unverified)", "level": "orange", "reasons": reasons,
-                "note": "Not found does not mean fake: our headline sample covers only a few outlets."}
+        return out("Suspicious - style warning, and no coverage or fact-check found (unverified)", "orange")
     if ml_flag:
-        return {"label": "Unverified - style flag; reported by only 1-2 outlets", "level": "yellow", "reasons": reasons, "note": ""}
-    return {"label": "Unverified - no red flags, but no independent confirmation", "level": "grey", "reasons": reasons, "note": ""}
+        return out("Unverified - style warning; reported by only 1-2 outlets", "yellow")
+    return out("Unverified - no outside evidence found either way", "grey")
