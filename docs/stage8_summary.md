@@ -1,15 +1,22 @@
 | Item | Value |
 |---|---|
-| Collection window | 2020-03-11 to 2026-12-08 |
-| Sources | rss_live.csv (RSS feeds: Al Jazeera, BBC, Business Recorder, Dawn, Express Tribune, The Guardian) |
-| Articles after cleaning | 202 from 5 outlets (58.9% from Pakistani outlets) |
-| Story grouping | cosine similarity >= 0.45, within 48 h; 195 stories, 2 with 3+ outlets; Silhouette 0.54 |
-| Spread (3+ outlet stories) | median 3 outlets, median 6.4 h between first and last article |
+| Collection window | 2026-11-20 to 2026-12-19 |
+| Sources | rss_live.csv, rss_live_cloud.csv (RSS feeds: Al Jazeera, BBC, Business Recorder, Dawn, Express Tribune, The Guardian) |
+| Dropped before analysis | 124 older than 30 days; 1,034 international headlines not about Pakistan |
+| Articles after cleaning | 2,197 from 11 outlets (99.8% from Pakistani outlets) |
+| Story grouping | cosine similarity >= 0.45, within 48 h; 1,994 stories, 31 with 3+ outlets; Silhouette 0.591 |
+| Spread (3+ outlet stories) | median 3 outlets, median 9.5 h between first and last article |
+| H4 Kruskal-Wallis (story-centred title sentiment) | 7 outlets, n = 108: H = 12, p = 0.0629, epsilon-squared = 0.059 |
 
 | Outlet (top 10) | Articles |
 |---|---|
-| dawn.com | 52 |
-| theguardian.com | 45 |
-| bbc.co.uk | 38 |
-| tribune.com.pk | 37 |
-| brecorder.com | 30 |
+| dawn.com | 612 |
+| brecorder.com | 456 |
+| nation.com.pk | 327 |
+| tribune.com.pk | 236 |
+| arynews.tv | 220 |
+| dailytimes.com.pk | 140 |
+| app.com.pk | 128 |
+| geo.tv | 73 |
+| aljazeera.com | 3 |
+| theguardian.com | 1 |
