@@ -504,6 +504,32 @@ Spearman correlation of weights on 81,404 shared terms: 0.565. Strongest 1% ISOT
 | 55 | Recall of Fake claims depends on whether they mention media | ISOT-only LR: 91.1% for claims mentioning video/photo etc. (n = 515) vs 43.3% for other claims (n = 395); Mixed LR: 98.8% vs 92.4% | Mixed LR flags almost every short text; high recall comes with 59% false alarms |
 | 56 | Recall by fact-checker group is not meaningful | ISOT-only / Mixed LR recall: Indian outlets 0.735 / 0.970 (n = 607), AFP Fact Check 0.657 / 0.935 (n = 248), Soch Fact Check (Pakistan) 0.561 / 0.951 (n = 41) | Groups differ in claim type and length; do not compare outlets |
 
-## Later stages
-- Stage 6: Pakistani dataset (team member, see task brief), GDELT live news, Google Fact Check API in the verdict
-- Stage 7: hypothesis tests (IDS), live evidence layer, Tableau dashboard
+## Stage 8 - 
+| Item | Value |
+|---|---|
+| Collection window | 2026-11-20 to 2026-12-19 |
+| Sources | rss_live.csv, rss_live_cloud.csv (RSS feeds: Al Jazeera, BBC, Business Recorder, Dawn, Express Tribune, The Guardian) |
+| Dropped before analysis | 124 older than 30 days; 1,034 international headlines not about Pakistan |
+| Articles after cleaning | 2,197 from 11 outlets (99.8% from Pakistani outlets) |
+| Story grouping | cosine similarity >= 0.45, within 48 h; 1,994 stories, 31 with 3+ outlets; Silhouette 0.591 |
+| Spread (3+ outlet stories) | median 3 outlets, median 9.5 h between first and last article |
+| H4 Kruskal-Wallis (story-centred title sentiment) | 7 outlets, n = 108: H = 12, p = 0.0629, epsilon-squared = 0.059 |
+
+| Outlet (top 10) | Articles |
+|---|---|
+| dawn.com | 612 |
+| brecorder.com | 456 |
+| nation.com.pk | 327 |
+| tribune.com.pk | 236 |
+| arynews.tv | 220 |
+| dailytimes.com.pk | 140 |
+| app.com.pk | 128 |
+| geo.tv | 73 |
+| aljazeera.com | 3 |
+| theguardian.com | 1 |
+
+
+| 57 | Live headline sample (RSS feeds of Pakistani outlets) | 2,197 headlines from 11 outlets (99.8% Pakistani), 20 Nov - 19 Dec 2026; dropped 124 older than 30 days and 1,034 international headlines not about Pakistan | International comparison impossible (4 non-Pakistani headlines) |
+| 58 | Story grouping works for multi-outlet stories | 1,994 stories; 117 with 2+ outlets, 31 with 3+; Silhouette 0.591; manual check of 10 random multi-outlet stories: 10 of 10 were one event (precision 100%, Wilson 95% CI about 72-100%) | Recall not measured; single-article stories may hide missed matches |
+| 59 | H4 not supported at the 5% level | Kruskal-Wallis on story-centred title sentiment: 7 outlets, n = 108 articles (31 stories), H = 12.0, p = 0.063, epsilon-squared = 0.059 | Inconclusive: small sample; VADER on headlines is crude |
+| 60 | Stories spread within hours | Stories with 3+ outlets: median 3 outlets, median 9.5 h between first and last article | Descriptive only |

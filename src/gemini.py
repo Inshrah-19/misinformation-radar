@@ -6,6 +6,7 @@ import json, os, re, time
 import requests
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
+_CACHE = {"models": None, "variant": {}}      # remembered between calls so the app does not repeat slow steps
 _BAD = ("image", "tts", "audio", "live", "embedding", "vision", "robotics", "computer", "learnlm", "gemma", "aqa")
 
 
@@ -14,6 +15,8 @@ def ranked_models(key, timeout=20):
     forced = os.environ.get("GEMINI_MODEL")
     if forced:
         return [forced if forced.startswith("models/") else "models/" + forced]
+    if _CACHE["models"]:
+        return _CACHE["models"]
     r = requests.get(f"{BASE}/models", params={"key": key, "pageSize": 200}, timeout=timeout)
     r.raise_for_status()
     cands = [m["name"] for m in r.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])
@@ -24,7 +27,8 @@ def ranked_models(key, timeout=20):
         nums = tuple(int(x) for x in re.findall(r"\d+", n)[:3]) or (0,)
         stable = not any(w in n.lower() for w in ("preview", "exp", "lite", "thinking", "-latest"))
         return (stable, nums)
-    return sorted(cands, key=score, reverse=True)
+    _CACHE["models"] = sorted(cands, key=score, reverse=True)
+    return _CACHE["models"]
 
 
 def pick_model(key, timeout=20):
@@ -45,30 +49,35 @@ def _parse(text):
     return None
 
 
-def explain(prompt, key, timeout=60, tries=3):
-    """Return (data, model_name, error). data = {'summary','limits','next_steps'} or None."""
+def explain(prompt, key, timeout=30, tries=2, max_seconds=40):
+    """Return (data, model_name, error). data = {'summary','limits','next_steps'} or None.
+    Gives up after max_seconds in total, so the app can show its built-in explanation instead of waiting."""
     if not key:
         return None, "", "GEMINI_API_KEY is not set"
+    t_end = time.monotonic() + max_seconds
     last = ""
     try:
-        models = ranked_models(key)[:3]
+        models = ranked_models(key)[:2]
     except Exception as e:
         return None, "", f"could not list models: {type(e).__name__}: {str(e)[:120]}"
-    base_cfg = {"temperature": 0.2, "maxOutputTokens": 2000}
+    base_cfg = {"temperature": 0.2, "maxOutputTokens": 1200}
     variants = [dict(base_cfg, responseMimeType="application/json", thinkingConfig={"thinkingBudget": 0}),
                 dict(base_cfg, responseMimeType="application/json"), dict(base_cfg)]
     for model in models:
-        vi = 0
+        vi = _CACHE["variant"].get(model, 0)                 # start with the option that worked last time
         for attempt in range(tries):
+            remaining = t_end - time.monotonic()
+            if remaining <= 2:
+                return None, "", (last or "timeout") + " (gave up after %d s)" % max_seconds
             try:
-                r = requests.post(f"{BASE}/{model}:generateContent", params={"key": key}, timeout=timeout,
+                r = requests.post(f"{BASE}/{model}:generateContent", params={"key": key}, timeout=min(timeout, remaining),
                                   json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": variants[vi]})
             except requests.RequestException as e:
-                last = f"network error: {str(e)[:100]}"; time.sleep(2 * (attempt + 1)); continue
+                last = f"network error: {str(e)[:100]}"; time.sleep(1.5 * (attempt + 1)); continue
             if r.status_code == 400 and vi < len(variants) - 1:          # this model does not accept that option
-                vi += 1; last = f"{model}: option not accepted, retrying simpler"; continue
-            if r.status_code in (429, 500, 502, 503, 504):                 # busy or overloaded: wait and retry
-                last = f"{model}: HTTP {r.status_code} (service busy)"; time.sleep(2 * (attempt + 1)); continue
+                vi += 1; _CACHE["variant"][model] = vi; last = f"{model}: option not accepted, retrying simpler"; continue
+            if r.status_code in (429, 500, 502, 503, 504):                 # busy or overloaded: short wait, retry
+                last = f"{model}: HTTP {r.status_code} (service busy)"; time.sleep(1.5 * (attempt + 1)); continue
             if r.status_code != 200:
                 last = f"{model}: HTTP {r.status_code} {r.text[:100]}"; break
             try:
@@ -78,6 +87,7 @@ def explain(prompt, key, timeout=60, tries=3):
                 last = f"{model}: empty or blocked answer"; break
             data = _parse(text)
             if data and cand.get("finishReason") in (None, "STOP"):
+                _CACHE["variant"][model] = vi
                 return data, model, ""
             last = f"{model}: unusable answer (finish reason {cand.get('finishReason')})"
             break
