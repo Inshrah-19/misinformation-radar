@@ -49,49 +49,112 @@ def _parse(text):
     return None
 
 
-def explain(prompt, key, timeout=30, tries=2, max_seconds=40):
-    """Return (data, model_name, error). data = {'summary','limits','next_steps'} or None.
-    Gives up after max_seconds in total, so the app can show its built-in explanation instead of waiting."""
+
+
+def explain(prompt, key, timeout=15, tries=2, max_seconds=90):
+    """Return (data, model_name, error)."""
+
     if not key:
         return None, "", "GEMINI_API_KEY is not set"
+
     t_end = time.monotonic() + max_seconds
     last = ""
+
     try:
-        models = ranked_models(key)[:2]
+        models = ranked_models(key)
     except Exception as e:
         return None, "", f"could not list models: {type(e).__name__}: {str(e)[:120]}"
-    base_cfg = {"temperature": 0.2, "maxOutputTokens": 1200}
-    variants = [dict(base_cfg, responseMimeType="application/json", thinkingConfig={"thinkingBudget": 0}),
-                dict(base_cfg, responseMimeType="application/json"), dict(base_cfg)]
+
+    base_cfg = {
+        "temperature": 0.2,
+        "maxOutputTokens": 1200
+    }
+
+    variants = [
+        dict(
+            base_cfg,
+            responseMimeType="application/json",
+            thinkingConfig={"thinkingBudget": 0}
+        ),
+        dict(
+            base_cfg,
+            responseMimeType="application/json"
+        ),
+        dict(base_cfg)
+    ]
+
     for model in models:
-        vi = _CACHE["variant"].get(model, 0)                 # start with the option that worked last time
+        vi = _CACHE["variant"].get(model, 0)
+
         for attempt in range(tries):
+
             remaining = t_end - time.monotonic()
+
             if remaining <= 2:
-                return None, "", (last or "timeout") + " (gave up after %d s)" % max_seconds
+                return None, "", (
+                    (last or "timeout") +
+                    f" (gave up after {max_seconds} s)"
+                )
+
             try:
-                r = requests.post(f"{BASE}/{model}:generateContent", params={"key": key}, timeout=min(timeout, remaining),
-                                  json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": variants[vi]})
+                r = requests.post(
+                    f"{BASE}/{model}:generateContent",
+                    params={"key": key},
+                    timeout=(5, min(timeout, remaining)),
+                    json={
+                        "contents": [
+                            {"parts": [{"text": prompt}]}
+                        ],
+                        "generationConfig": variants[vi]
+                    }
+                )
+
             except requests.RequestException as e:
-                last = f"network error: {str(e)[:100]}"; time.sleep(1.5 * (attempt + 1)); continue
-            if r.status_code == 400 and vi < len(variants) - 1:          # this model does not accept that option
-                vi += 1; _CACHE["variant"][model] = vi; last = f"{model}: option not accepted, retrying simpler"; continue
-            if r.status_code in (429, 500, 502, 503, 504):                 # busy or overloaded: short wait, retry
-                last = f"{model}: HTTP {r.status_code} (service busy)"; time.sleep(1.5 * (attempt + 1)); continue
+                last = f"{model}: network error: {str(e)[:100]}"
+                continue
+
+            if r.status_code == 400 and vi < len(variants) - 1:
+                vi += 1
+                _CACHE["variant"][model] = vi
+                last = f"{model}: option not accepted, retrying simpler"
+                continue
+
+            if r.status_code in (429, 500, 502, 503, 504):
+                last = f"{model}: HTTP {r.status_code} (service busy)"
+                time.sleep(min(1, max(0, t_end - time.monotonic())))
+                continue
+
             if r.status_code != 200:
-                last = f"{model}: HTTP {r.status_code} {r.text[:100]}"; break
+                last = f"{model}: HTTP {r.status_code} {r.text[:100]}"
+                break
+
             try:
                 cand = r.json()["candidates"][0]
-                text = "".join(p.get("text", "") for p in cand["content"]["parts"] if not p.get("thought")).strip()
+
+                text = "".join(
+                    p.get("text", "")
+                    for p in cand["content"]["parts"]
+                    if not p.get("thought")
+                ).strip()
+
             except (KeyError, IndexError, ValueError):
-                last = f"{model}: empty or blocked answer"; break
+                last = f"{model}: empty or blocked answer"
+                break
+
             data = _parse(text)
+
             if data and cand.get("finishReason") in (None, "STOP"):
                 _CACHE["variant"][model] = vi
                 return data, model, ""
-            last = f"{model}: unusable answer (finish reason {cand.get('finishReason')})"
+
+            last = (
+                f"{model}: unusable answer "
+                f"(finish reason {cand.get('finishReason')})"
+            )
             break
+
     return None, "", last or "no answer"
+
 
 
 def build_prompt(text, p_fake, ml_used, top_fake, top_real, corro, factchecks, verdict):

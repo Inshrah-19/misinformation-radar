@@ -16,3 +16,4 @@ feedparser
 beautifulsoup4
 python-dotenv
 nbstripout
+streamlit
