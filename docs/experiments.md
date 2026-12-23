@@ -513,7 +513,7 @@ Spearman correlation of weights on 81,404 shared terms: 0.565. Strongest 1% ISOT
 | Articles after cleaning | 2,197 from 11 outlets (99.8% from Pakistani outlets) |
 | Story grouping | cosine similarity >= 0.45, within 48 h; 1,994 stories, 31 with 3+ outlets; Silhouette 0.591 |
 | Spread (3+ outlet stories) | median 3 outlets, median 9.5 h between first and last article |
-| H4 Kruskal-Wallis (story-centred title sentiment) | 7 outlets, n = 108: H = 12, p = 0.0629, epsilon-squared = 0.059 |
+| H4 Kruskal-Wallis (story-centred title sentiment) | 8 outlets, n = 290: H = 8.05, p = 0.328, epsilon-squared = 0.00374 |
 
 | Outlet (top 10) | Articles |
 |---|---|
@@ -528,7 +528,8 @@ Spearman correlation of weights on 81,404 shared terms: 0.565. Strongest 1% ISOT
 | aljazeera.com | 3 |
 | theguardian.com | 1 |
 
-
+| # | Finding | Evidence | Decision |
+|---|---|---|---|
 | 57 | Live headline sample (RSS feeds of Pakistani outlets) | 2,197 headlines from 11 outlets (99.8% Pakistani), 20 Nov - 19 Dec 2026; dropped 124 older than 30 days and 1,034 international headlines not about Pakistan | International comparison impossible (4 non-Pakistani headlines) |
 | 58 | Story grouping works for multi-outlet stories | 1,994 stories; 117 with 2+ outlets, 31 with 3+; Silhouette 0.591; manual check of 10 random multi-outlet stories: 10 of 10 were one event (precision 100%, Wilson 95% CI about 72-100%) | Recall not measured; single-article stories may hide missed matches |
 | 59 | H4 not supported at the 5% level | Kruskal-Wallis on story-centred title sentiment: 7 outlets, n = 108 articles (31 stories), H = 12.0, p = 0.063, epsilon-squared = 0.059 | Inconclusive: small sample; VADER on headlines is crude |
